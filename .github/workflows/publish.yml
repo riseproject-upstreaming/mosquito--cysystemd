@@ -3,6 +3,7 @@ name: publish
 on:
   release:
     types: [published]
+  pull_request:
 
 jobs:
   sdist:
@@ -15,6 +16,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Set version from tag
+        if: github.event_name == 'release'
         run: python scripts/bump_version.py ${{ github.ref_name }}
       - run: pip install Cython setuptools
       - run: python setup.py sdist
@@ -23,6 +25,7 @@ jobs:
           name: sdist
           path: dist/*.tar.gz
       - name: Upload to GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.tar.gz
@@ -40,6 +43,7 @@ jobs:
       - name: Install build dependencies
         run: yum install -y systemd-devel
       - name: Set version from tag
+        if: github.event_name == 'release'
         run: python3 scripts/bump_version.py ${{ github.ref_name }}
       - name: Build wheel
         run: |
@@ -51,6 +55,7 @@ jobs:
           name: wheel-x86_64-${{ matrix.python }}
           path: dist/*.whl
       - name: Upload to GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.whl
@@ -68,6 +73,7 @@ jobs:
       - name: Install build dependencies
         run: yum install -y systemd-devel
       - name: Set version from tag
+        if: github.event_name == 'release'
         run: python3 scripts/bump_version.py ${{ github.ref_name }}
       - name: Build wheel
         run: |
@@ -79,6 +85,7 @@ jobs:
           name: wheel-aarch64-${{ matrix.python }}
           path: dist/*.whl
       - name: Upload to GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.whl
@@ -96,6 +103,7 @@ jobs:
       - name: Install build dependencies
         run: dnf install -y systemd-devel
       - name: Set version from tag
+        if: github.event_name == 'release'
         run: python3 scripts/bump_version.py ${{ github.ref_name }}
       - name: Build wheel
         run: |
@@ -107,11 +115,13 @@ jobs:
           name: wheel-riscv64-${{ matrix.python }}
           path: dist/*.whl
       - name: Upload to GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.whl
 
   pypi:
+    if: github.event_name == 'release'
     needs: [sdist, wheels-x86_64, wheels-aarch64, wheels-riscv64]
     runs-on: ubuntu-latest
     environment: pypi
